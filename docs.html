@@ -1,0 +1,140 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokumentacja API - Seven7</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="theme/theme.css">
+    <link rel="shortcut icon" href="Assets/77.png" type="image/x-icon">
+</head>
+<body class="bg-gray-800 text-gray-100 font-sans">
+    <header class="gradient-bg text-white p-6">
+        <div class="container mx-auto">
+            <h1 class="text-3xl font-bold text-center">Dokumentacja API Seven7</h1>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-6 bg-gray-900 rounded-lg shadow-md">
+        <section class="mb-6">
+            <h2 class="text-2xl font-semibold mb-4">Wstęp</h2>
+            <p>API Seven7 umożliwia integrację z funkcjami etycznego skanowania emaili, zarządzania sesjami, generowania kluczy i analizy danych. Poniżej opisano dostępne endpointy.</p>
+        </section>
+
+        <section class="mb-6">
+            <h2 class="text-2xl font-semibold mb-4">Endpointy</h2>
+            <table class="w-full border-collapse border border-gray-600">
+                <thead>
+                    <tr class="bg-gray-700">
+                        <th class="border border-gray-600 px-4 py-2">Metoda</th>
+                        <th class="border border-gray-600 px-4 py-2">Endpoint</th>
+                        <th class="border border-gray-600 px-4 py-2">Opis</th>
+                        <th class="border border-gray-600 px-4 py-2">Parametry</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="border border-gray-600 px-4 py-2">POST</td>
+                        <td class="border border-gray-600 px-4 py-2">/api/scan-smtp</td>
+                        <td class="border border-gray-600 px-4 py-2">Skanuje serwer SMTP pod kątem dostępności i funkcji.</td>
+                        <td class="border border-gray-600 px-4 py-2">JSON: {"host": "smtp.gmail.com", "port": 587, "use_tls": true}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-gray-600 px-4 py-2">POST</td>
+                        <td class="border border-gray-600 px-4 py-2">/api/send-email</td>
+                        <td class="border border-gray-600 px-4 py-2">Wysyła testowy email z podanymi danymi.</td>
+                        <td class="border border-gray-600 px-4 py-2">JSON: {"smtp_host": "smtp.gmail.com", "smtp_port": 587, "from_email": "user@example.com", "to_email": "recipient@example.com", "password": "pass", "subject": "Test", "message": "Treść"}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-gray-600 px-4 py-2">POST</td>
+                        <td class="border border-gray-600 px-4 py-2">/api/scan-email-file</td>
+                        <td class="border border-gray-600 px-4 py-2">Analizuje plik email (EML/MBOX).</td>
+                        <td class="border border-gray-600 px-4 py-2">FormData: {"file": "email.eml"}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-gray-600 px-4 py-2">POST</td>
+                        <td class="border border-gray-600 px-4 py-2">/api/ethical-exploit</td>
+                        <td class="border border-gray-600 px-4 py-2">Wykonuje etyczny test exploitów na serwerze SMTP.</td>
+                        <td class="border border-gray-600 px-4 py-2">JSON: {"smtp_host": "smtp.gmail.com"}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-gray-600 px-4 py-2">POST</td>
+                        <td class="border border-gray-600 px-4 py-2">/api/start-session</td>
+                        <td class="border border-gray-600 px-4 py-2">Rozpoczyna sesję klient-serwer.</td>
+                        <td class="border border-gray-600 px-4 py-2">JSON: {}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-gray-600 px-4 py-2">POST</td>
+                        <td class="border border-gray-600 px-4 py-2">/api/reset-session</td>
+                        <td class="border border-gray-600 px-4 py-2">Resetuje sesję.</td>
+                        <td class="border border-gray-600 px-4 py-2">JSON: {}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-gray-600 px-4 py-2">POST</td>
+                        <td class="border border-gray-600 px-4 py-2">/api/reload-modules</td>
+                        <td class="border border-gray-600 px-4 py-2">Przeładowuje moduły z API.</td>
+                        <td class="border border-gray-600 px-4 py-2">JSON: {}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2 class="text-2xl font-semibold mb-4">Przykłady Użycia</h2>
+            <h3 class="text-xl font-semibold mb-2">Skanowanie SMTP</h3>
+            <pre class="bg-gray-700 p-4 rounded"><code>curl -X POST https://api.seven7.example.com/api/scan-smtp \
+-H "Content-Type: application/json" \
+-d '{"host": "smtp.gmail.com", "port": 587, "use_tls": true}'</code></pre>
+            <h3 class="text-xl font-semibold mb-2 mt-4">Wysyłanie Emaila</h3>
+            <pre class="bg-gray-700 p-4 rounded"><code>curl -X POST https://api.seven7.example.com/api/send-email \
+-H "Content-Type: application/json" \
+-d '{"smtp_host": "smtp.gmail.com", "smtp_port": 587, "from_email": "user@example.com", "to_email": "recipient@example.com"}'</code></pre>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-200 p-4 text-center mt-6">
+        <p>&copy; 2025 Seven7. Wszystkie prawa zastrzeżone.</p>
+    </footer>
+</body>
+</html>

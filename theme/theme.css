@@ -1,0 +1,49 @@
+/* Custom styles to complement Tailwind CSS */
+.gradient-bg {
+    background: linear-gradient(45deg, #1e3a8a, #7e22ce, #1e3a8a);
+    background-size: 200% 200%;
+    animation: gradientAnimation 5s ease infinite;
+}
+
+@keyframes gradientAnimation {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.ascii-logo, .ascii-gradient {
+    font-family: monospace;
+    white-space: pre;
+    overflow-x: auto;
+    color: #f3f4f6;
+    text-shadow: 0 0 5px rgba(126, 34, 206, 0.5);
+}
+
+.ascii-gradient {
+    background: linear-gradient(45deg, #1e3a8a, #7e22ce);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientText 5s ease infinite;
+}
+
+@keyframes gradientText {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.gallery-img {
+    transition: transform 0.3s ease;
+}
+
+.gallery-img:hover {
+    transform: scale(1.05);
+}
+
+nav {
+    transition: background-color 0.3s ease;
+}
+
+nav a:hover {
+    color: #7e22ce;
+}
